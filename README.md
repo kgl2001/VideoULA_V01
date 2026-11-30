@@ -45,7 +45,7 @@ Note: Only Rev01 has been built and tested. Rev02 onwards incorporate improvemen
 
 During testing of Rev01 on a Model B with the original 16MHz clock circuit, one machine would not boot reliably in 16MHz mode: the 8/4/2/1MHz clocks had spurious and missed edges. This was traced to a weak 74S00 (IC40) in the motherboard's 16MHz clock circuit, whose high output level had dropped. Buffers with Schmitt trigger inputs and a CMOS-level threshold (74LVC1G17, then an AHC part) did not cope with it, while a buffer with TTL-compatible input thresholds did. The original ULA also began to lock up with the same 74S00, until the 74S00 was replaced.
 
-A small standalone buffer board was developed to work around this on Rev01. This daughterboard:
+Before the true root cause (a faulty 74S00) was established, a small standalone buffer board was developed to work around this on Rev01. This daughterboard:
 
 - Plugs into the BBC Micro motherboard in place of the VideoULA V01
 - The VideoULA V01 then plugs into the daughterboard
@@ -53,7 +53,7 @@ A small standalone buffer board was developed to work around this on Rev01. This
 - Passes it through a 47Ω series resistor and 74HCT14E Schmitt trigger buffer (TTL-compatible input thresholds) before it reaches the CPLD
 - Passes all other signals through unchanged
 
-This resolved the problem on the affected machine. The V03 Rev02 board uses a 74AHCT1G32 as its clock buffer for the same reason ([V03 Rev02](https://github.com/kgl2001/VideoULA_V03/tree/main/KiCAD%20Files/Rev02)). The V01 Rev02 to Rev04 boards have not been built, and their clock buffers have not been tested with a weak 74S00.
+It appeared to fix the problem at the time, but the 74S00 then weakened further. The buffer board wasn't retested at that point, but would probably have failed too. The V03 Rev02 board uses a 74AHCT1G32 as its clock buffer for the same reason ([V03 Rev02](https://github.com/kgl2001/VideoULA_V03/tree/main/KiCAD%20Files/Rev02)). The V01 Rev02 to Rev04 boards have not been built, and their clock buffers have not been tested with a weak 74S00.
 
 The daughterboard design files are included in this repository.
 

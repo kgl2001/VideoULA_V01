@@ -37,23 +37,23 @@ All three versions share the same 28-pin DIP footprint as the original ULA and a
 | Rev03 | PCB designed, not yet built | Added 74LV6T17 to buffer all clock outputs (8/4/2/1MHz, CRTC) for Master 128 compatibility |
 | Rev04 | PCB designed, not yet built | Repositioned JTAG header |
 
-Note: Only Rev01 has been built and tested. Rev02 onwards incorporate improvements identified during Rev01 testing. The latest revision supersedes the earlier ones, which are kept for the historical record.
+Note: Only Rev01 has been built and tested. Rev02 onwards incorporate improvements identified during Rev01 testing. The latest revision supersedes the earlier ones, which are kept for the historical record. Rev01 has no buffer on the 16MHz clock input; Rev02 onwards do.
 
-### CLK_IN Reliability Daughterboard
+### CLK_IN Reliability Daughterboard (historical)
 
-During testing of Rev01 on BBC Micro machines with the original 16MHz clock circuit, some machines showed reliability issues in 16MHz operating mode — particularly on cold startup. Investigation revealed that the BBC's 16MHz crystal oscillator circuit produces a noisy clock signal that the CPLD occasionally misinterprets as spurious edges, causing display glitches.
+**This daughterboard is no longer needed and is kept in the repository for historical purposes only.** All boards after V01 Rev01 (including all V02 and V03 boards) have a built-in buffer on the 16MHz clock input. Even V01 Rev01, which has no buffer, has been reliable on the machine described below once its 74S00 (IC40) was replaced.
 
-To address this without waiting for a new PCB revision, a small standalone buffer board was developed. This daughterboard:
+During testing of Rev01 on a Model B with the original 16MHz clock circuit, one machine would not boot reliably in 16MHz mode: the 8/4/2/1MHz clocks had spurious and missed edges. This was traced to a weak 74S00 (IC40) in the motherboard's 16MHz clock circuit, whose high output level had dropped. Buffers with Schmitt trigger inputs and a CMOS-level threshold (74LVC1G17, then an AHC part) did not cope with it, while a buffer with TTL-compatible input thresholds did. The original ULA also began to lock up with the same 74S00, until the 74S00 was replaced.
+
+Before the true root cause (a faulty 74S00) was established, a small standalone buffer board was developed to work around this on Rev01. This daughterboard:
 
 - Plugs into the BBC Micro motherboard in place of the VideoULA V01
 - The VideoULA V01 then plugs into the daughterboard
 - Intercepts the 16MHz clock signal from the BBC motherboard
-- Passes it through a 47Ω series resistor and 74HCT14E Schmitt trigger buffer before it reaches the CPLD
+- Passes it through a 47Ω series resistor and 74HCT14E Schmitt trigger buffer (TTL-compatible input thresholds) before it reaches the CPLD
 - Passes all other signals through unchanged
 
-The 74HCT14E was chosen as a through-hole part for ease of hand soldering. Rev02+ PCB designs use the smaller surface-mount 74LVC1G17 in conjunction with a series resistor to achieve the same signal conditioning in a more compact form.
-
-This fix was confirmed to resolve the cold startup reliability issues on affected machines. The improvement has been incorporated into Rev02 of the V01 PCB and all subsequent hardware versions.
+It appeared to fix the problem at the time, but the 74S00 then weakened further. The buffer board wasn't retested at that point, but would probably have failed too. The V03 Rev02 board uses a 74AHCT1G32 as its clock buffer for the same reason ([V03 Rev02](https://github.com/kgl2001/VideoULA_V03/tree/main/KiCAD%20Files/Rev02)). The V01 Rev02 to Rev04 boards have not been built, and their clock buffers have not been tested with a weak 74S00.
 
 The daughterboard design files are included in this repository.
 
@@ -77,9 +77,8 @@ Two firmware builds are required — one per operating mode. To switch modes, re
 #### 16MHz Mode
 - Uses the BBC motherboard's 16MHz clock as the master clock
 - No onboard oscillator required
-- May show brief display noise on cold startup on machines with noisy 16MHz clock circuits
-- The CLK_IN daughterboard resolves this on Rev01; Rev02+ has the fix built in
-- The CPLD generates a phase-locked 6MHz from the 16MHz clock (small fixed jitter, about 10ns); the motherboard's own 6MHz can be used instead
+- Depends on the motherboard's 16MHz signal. A weak 74S00 (IC40) in the motherboard's 16MHz circuit can cause boot problems or lock-ups, which a replacement 74S00 resolves (see the CLK_IN section above)
+- The CPLD generates a phase-locked 6MHz from the 16MHz clock (its pulses are slightly uneven, about 94, 94 and 62ns); the motherboard's own 6MHz can be used instead
 - Build: uncomment `` `define CLK_16MHZ `` in `VideoULA.v`
 
 #### CLK_AUTO (experimental)
@@ -162,7 +161,7 @@ Note that the JLCPCB Economy PCBA process only assembles components on one side 
 
 ## Known Limitations
 
-- **Cold startup noise (16MHz mode, standard clock machines)**: Machines with noisy 16MHz clock circuits may show brief display noise on cold power-up. Use the CLK_IN daughterboard (Rev01) or upgrade to Rev02+ which has the fix built in. The 48MHz operating mode is not affected.
+- **Weak 16MHz clock on some machines (16MHz mode)**: a weak 74S00 (IC40) in the motherboard's 16MHz clock circuit can cause unreliable booting or lock-ups, and the original ULA can show lock-ups with it too. Replacing the 74S00 resolves it. The 48MHz operating mode is not affected.
 - **Master 128 compatibility**: Rev01 has been tested on a Master 128 in both builds (see the [CPLD README](CPLD%20Files/README.md#master-128-results-v01-rev01)). Clock output buffering (added in Rev03) may still be required for full Master 128 compatibility on some machines.
 - **SCART/HDMI adapter compatibility**: Some SCART→HDMI display adapters may show minor pixel artefacts with non-standard screen modes. RGBtoHDMI and direct CRT connections are not affected.
 

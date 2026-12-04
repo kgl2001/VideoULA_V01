@@ -163,13 +163,14 @@ Note that the JLCPCB Economy PCBA process only assembles components on one side 
 
 - **Weak 16MHz clock on some machines (16MHz mode)**: a weak 74S00 (IC40) in the motherboard's 16MHz clock circuit can cause unreliable booting or lock-ups, and the original ULA can show lock-ups with it too. Replacing the 74S00 resolves it. The 48MHz operating mode is not affected.
 - **Master 128 compatibility**: Rev01 has been tested on a Master 128 in both builds (see the [CPLD README](CPLD%20Files/README.md#master-128-results-v01-rev01)). Clock output buffering (added in Rev03) may still be required for full Master 128 compatibility on some machines.
-- **SCART/HDMI adapter compatibility**: Some SCART→HDMI display adapters may show minor pixel artefacts with non-standard screen modes. RGBtoHDMI and direct CRT connections are not affected.
 
 ---
 
 ## Compatibility
 
 Tested on BBC Micro Model B with original clock circuit and with clock fixer modification, and on a BBC Master 128 (Rev01).
+
+**Displays**: most testing, on a Model B and a Master 128, has been with RGBtoHDMI, and a CRT monitor has also been tested. A generic SCART to HDMI box (unbranded, AliExpress/Amazon) has also been tested, with the fixed 48MHz and 16MHz builds and with the experimental CLK_AUTO build, on a Model B and a Master 128, with the CPLD or the motherboard 6MHz, with no problems. These boxes vary between suppliers, so other models may behave differently.
 
 ---
 

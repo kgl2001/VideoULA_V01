@@ -170,7 +170,7 @@ Note that the JLCPCB Economy PCBA process only assembles components on one side 
 
 Tested on BBC Micro Model B with original clock circuit and with clock fixer modification, and on a BBC Master 128 (Rev01).
 
-**Displays**: most testing, on a Model B and a Master 128, has been with RGBtoHDMI, and a CRT monitor has also been tested. A generic SCART to HDMI box (unbranded, AliExpress/Amazon) has also been tested, with the fixed 48MHz and 16MHz builds on a Model B (CPLD 6MHz), and with the experimental CLK_AUTO build on a Model B and a Master 128 (CPLD or motherboard 6MHz), with no problems. These boxes vary between suppliers, so other models may behave differently.
+**Displays**: most testing, on a Model B and a Master 128, has been with RGBtoHDMI, and a CRT monitor has also been tested. A generic SCART to HDMI box (unbranded, AliExpress/Amazon) has also been tested, with the fixed 48MHz and 16MHz builds and with the experimental CLK_AUTO build, on a Model B and a Master 128, with the CPLD or the motherboard 6MHz, with no problems. These boxes vary between suppliers, so other models may behave differently.
 
 ---
 
